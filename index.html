@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HARAKAT KUCHI</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --border: rgba(255,255,255,0.12);
+    }
+    [data-theme="emerald"] {
+      --bg: #071b16;
+      --card: #0e2e26;
+      --text: #ecfdf5;
+      --muted: #99d5c4;
+      --accent: #10b981;
+      --accent2: #14b8a6;
+    }
+    [data-theme="sunset"] {
+      --bg: #1e0d16;
+      --card: #331524;
+      --text: #fff1f2;
+      --muted: #f5b5c2;
+      --accent: #fb7185;
+      --accent2: #f59e0b;
+    }
+    [data-theme="gold"] {
+      --bg: #171309;
+      --card: #292110;
+      --text: #fefce8;
+      --muted: #e2d49b;
+      --accent: #eab308;
+      --accent2: #f97316;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, color-mix(in srgb, var(--accent2) 22%, transparent), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 20px; }
+    .hero {
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 85%, transparent);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+    .title { font-size: 32px; font-weight: 800; margin: 0; letter-spacing: 0.5px; }
+    .sub { color: var(--muted); margin: 6px 0 0; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #081018;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .card {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    input, select, button {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.25); color: var(--text);
+      font-size: 14px; margin-top: 6px;
+    }
+    button {
+      cursor: pointer; font-weight: 700; border: none;
+      background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #071018;
+    }
+    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); width: auto; padding: 8px 14px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab { width: auto; padding: 9px 16px; background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .tab.active { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #071018; border: none; }
+    .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); font-size: 12px; margin: 3px 3px 0 0; }
+    .hidden { display: none !important; }
+    .footer { text-align: center; color: var(--muted); margin: 28px 0 12px; font-weight: 700; }
+    .duo { font-size: 18px; line-height: 1.7; background: rgba(0,0,0,0.22); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="badge">HARAKAT KUCHI</div>
+        <h1 class="title">Isfandiyorga sovg‘alar</h1>
+        <p class="sub">Chiqib ketilganda sessiya avtomatik tozalanadi — qayta kirishda registratsiya/login so‘raladi.</p>
+      </div>
+      <div class="row">
+        <select id="themeSelect" style="width:auto;margin:0">
+          <option value="default">Dizayn: Neon</option>
+          <option value="emerald">Dizayn: Zumrad</option>
+          <option value="sunset">Dizayn: Quyosh botishi</option>
+          <option value="gold">Dizayn: Oltin</option>
+        </select>
+        <button id="editProfileBtn" class="ghost hidden">Profilni tahrirlash</button>
+        <button id="logoutBtn" class="ghost hidden">Chiqish</button>
+      </div>
+    </div>
+
+    <!-- AUTH -->
+    <div id="authSection" class="grid">
+      <div class="card">
+        <h3>Kirish</h3>
+        <label>Login <input id="loginUser" placeholder="isfan717" /></label>
+        <label>Parol <input id="loginPass" type="password" placeholder="••••••••" /></label>
+        <button id="loginBtn">Kirish</button>
+      </div>
+      <div class="card">
+        <h3>Registratsiya</h3>
+        <label>Login <input id="regUser" placeholder="yangi_user" /></label>
+        <label>Parol <input id="regPass" type="password" placeholder="parol" /></label>
+        <label>Ism <input id="regName" placeholder="Ismingiz" /></label>
+        <label>Yosh <input id="regAge" type="number" min="5" max="120" placeholder="Yoshingiz" /></label>
+        <button id="regBtn">Ro‘yxatdan o‘tish</button>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="appSection" class="hidden">
+      <div class="card" style="margin-bottom:14px">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <strong id="whoAmI"></strong>
+            <span id="adminPremBadge" class="badge hidden">★ Admin Premium</span>
+          </div>
+          <div class="sub" id="certCountText"></div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="certs">Sertifikatlar va Sovg‘alar</button>
+        <button class="tab" data-tab="sport">Sport moduli</button>
+        <button class="tab" data-tab="admin">Admin panel</button>
+      </div>
+
+      <!-- CERTS -->
+      <div id="tab-certs">
+        <div class="card" style="margin-bottom:14px">
+          <h3>Ilm uchun duo (Toha surasi, 114-oyat)</h3>
+          <div class="duo">رَّبِّ زِدْنِي عِلْمًا — «Robbiy zidniy ‘ilma» (Robbim, ilmimni ziyoda qil!)</div>
+        </div>
+        <div id="certList" class="grid" style="margin-bottom:14px"></div>
+        <div class="card">
+          <h3>1-maqsad: PCEP — 3 ta sovg‘a (tahrirlanadi)</h3>
+          <div id="giftsBox" class="grid"></div>
+        </div>
+      </div>
+
+      <!-- SPORT -->
+      <div id="tab-sport" class="hidden">
+        <div class="card" style="margin-bottom:14px">
+          <h3>Sport va quvvat uchun duo (Baqara 247 / Qasas 26)</h3>
+          <div class="duo">وَزَادَهُ بَسْطَةً فِي الْعِلْمِ وَالْجِسْمِ — Ilm va jismda quvvat hamda matonat so‘raymiz.</div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <label>Sport turi <input id="sportType" placeholder="Masalan: Futbol, Boks, Yugurish..." /></label>
+          <button id="saveSportBtn">Sport turini saqlash</button>
+        </div>
+        <div class="card">
+          <h3>Natija va rag‘batlantirish qo‘shish</h3>
+          <div class="grid">
+            <input id="sportGoal" placeholder="Natija / maqsad" />
+            <input id="sportReward" placeholder="Rag‘batlantirish (mukofot)" />
+          </div>
+          <button id="addSportGoalBtn">Qo‘shish</button>
+          <div id="sportGoalsList" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="tab-admin" class="hidden">
+        <div id="adminLock" class="card">
+          <h3>Admin panel (Parol: 0305)</h3>
+          <input id="adminPinInput" type="password" placeholder="Admin parolini kiriting" />
+          <button id="unlockAdminBtn">Ochish</button>
+        </div>
+        <div id="adminPanelBody" class="card hidden">
+          <h3>Foydalanuvchilar</h3>
+          <div id="usersTable"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT PROFILE MODAL -->
+    <div id="profileModal" class="card hidden" style="margin-top:14px;border-color:var(--accent)">
+      <h3>Profilni tahrirlash</h3>
+      <div class="grid">
+        <input id="editName" placeholder="Ism" />
+        <input id="editAge" type="number" min="5" max="120" placeholder="Yosh" />
+        <input id="editUser" placeholder="Login" />
+        <input id="editPass" type="password" placeholder="Yangi parol (ixtiyoriy)" />
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="saveProfileBtn" style="width:auto">Saqlash</button>
+        <button id="closeProfileBtn" class="ghost">Bekor qilish</button>
+      </div>
+    </div>
+
+    <div class="footer">Produser: Isfandiyor</div>
+  </div>
+
+  <script>
+    const DB_KEY = 'hk_db_v1';
+    const SESSION_KEY = 'hk_session_volatile';
+
+    const CERTS = ['IELTS', 'SAT', 'ACCA', 'PCEP', 'CEFR Matematika', 'CEFR Ingliz tili'];
+
+    function defaultDB() {
+      return {
+        users: {
+          isfan717: {
+            username: 'isfan717',
+            passwordHash: '20130305',
+            name: 'Isfandiyor',
+            age: 13,
+            isAdmin: true,
+            approved: true,
+            certs: ['PCEP'],
+            gifts: ['Mexanik klaviatura', 'Naushnik', 'Sayohat'],
+            sportType: '',
+            sportGoals: []
+          }
+        }
+      };
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) {
+          const d = defaultDB();
+          localStorage.setItem(DB_KEY, JSON.stringify(d));
+          return d;
+        }
+        return JSON.parse(raw);
+      } catch {
+        return defaultDB();
+      }
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    let currentUser = null;
+    let adminUnlocked = false;
+
+    function clearSession() {
+      currentUser = null;
+      adminUnlocked = false;
+      try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('editProfileBtn').classList.add('hidden');
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+
+    // Sahifadan chiqib ketilganda / yopilganda sessiyani tozalash
+    window.addEventListener('pagehide', clearSession);
+    window.addEventListener('beforeunload', clearSession);
+    document.addEventListener('DOMContentLoaded', clearSession);
+
+    function getUserObj() {
+      if (!currentUser) return null;
+      const db = loadDB();
+      return db.users[currentUser] || null;
+    }
+
+    function renderApp() {
+      const u = getUserObj();
+      if (!u) return clearSession();
+
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      document.getElementById('editProfileBtn').classList.remove('hidden');
+
+      document.getElementById('whoAmI').textContent = `${u.name} (${u.age} yosh) — @${u.username}`;
+      document.getElementById('adminPremBadge').classList.toggle('hidden', !u.isAdmin);
+      document.getElementById('certCountText').textContent = `Sertifikatlar: ${u.certs.length} / 6`;
+
+      // Certs
+      const certList = document.getElementById('certList');
+      certList.innerHTML = '';
+      CERTS.forEach((c) => {
+        const has = u.certs.includes(c);
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <div class="row" style="justify-content:space-between">
+            <strong>${c}</strong>
+            <span class="pill">${c === 'PCEP' ? '1-maqsad' : (has ? 'Olingan' : 'Rejada')}</span>
+          </div>
+          <button style="margin-top:12px">${has ? 'Bekor qilish' : 'Oldim deb belgilash'}</button>
+        `;
+        div.querySelector('button').onclick = () => {
+          const db = loadDB();
+          const me = db.users[currentUser];
+          if (me.certs.includes(c)) me.certs = me.certs.filter(x => x !== c);
+          else me.certs.push(c);
+          saveDB(db);
+          renderApp();
+        };
+        certList.appendChild(div);
+      });
+
+      // 3 editable gifts for PCEP
+      const giftsBox = document.getElementById('giftsBox');
+      giftsBox.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const div = document.createElement('div');
+        div.className = 'card';
+        const inp = document.createElement('input');
+        inp.value = u.gifts[i] || '';
+        inp.placeholder = `Sovg‘a #${i + 1}`;
+        const btn = document.createElement('button');
+        btn.textContent = 'Saqlash';
+        btn.onclick = () => {
+          const db = loadDB();
+          db.users[currentUser].gifts[i] = inp.value.trim() || `Sovg‘a #${i + 1}`;
+          saveDB(db);
+          renderApp();
+        };
+        div.append(inp, btn);
+        giftsBox.appendChild(div);
+      }
+
+      // Sport
+      document.getElementById('sportType').value = u.sportType || '';
+      const goalsEl = document.getElementById('sportGoalsList');
+      goalsEl.innerHTML = '';
+      (u.sportGoals || []).forEach((g, idx) => {
+        const row = document.createElement('div');
+        row.className = 'pill';
+        row.textContent = `${g.goal} → ${g.reward}`;
+        const del = document.createElement('button');
+        del.textContent = '×';
+        del.className = 'ghost';
+        del.style.padding = '2px 6px';
+        del.style.marginLeft = '6px';
+        del.onclick = () => {
+          const db = loadDB();
+          db.users[currentUser].sportGoals.splice(idx, 1);
+          saveDB(db);
+          renderApp();
+        };
+        row.appendChild(del);
+        goalsEl.appendChild(row);
+      });
+
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      const lock = document.getElementById('adminLock');
+      const body = document.getElementById('adminPanelBody');
+      if (!adminUnlocked) {
+        lock.classList.remove('hidden');
+        body.classList.add('hidden');
+        return;
+      }
+      lock.classList.add('hidden');
+      body.classList.remove('hidden');
+
+      const db = loadDB();
+      const box = document.getElementById('usersTable');
+      box.innerHTML = '';
+      Object.values(db.users).forEach((u) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.marginBottom = '8px';
+        card.innerHTML = `
+          <div class="row" style="justify-content:space-between">
+            <div>
+              <strong>${u.name}</strong> (${u.age} yosh) — @${u.username}
+              ${u.isAdmin ? '<span class="badge">Admin</span>' : ''}
+              <span class="pill">${u.approved ? 'Tasdiqlangan' : 'Kutilmoqda'}</span>
+            </div>
+            <div class="row">
+              <button class="ghost" data-act="approve">${u.approved ? 'Bloklash' : 'Ruxsat berish'}</button>
+              <button class="ghost" data-act="admin">${u.isAdmin ? 'Adminni olish' : 'Admin qilish'}</button>
+            </div>
+          </div>
+        `;
+        card.querySelector('[data-act="approve"]').onclick = () => {
+          const d = loadDB();
+          d.users[u.username].approved = !d.users[u.username].approved;
+          saveDB(d);
+          renderAdmin();
+        };
+        card.querySelector('[data-act="admin"]').onclick = () => {
+          const d = loadDB();
+          d.users[u.username].isAdmin = !d.users[u.username].isAdmin;
+          saveDB(d);
+          renderApp();
+        };
+        box.appendChild(card);
+      });
+    }
+
+    // Auth events
+    document.getElementById('loginBtn').onclick = () => {
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const db = loadDB();
+      const found = db.users[user];
+      if (!found || found.passwordHash !== pass) return alert('Login yoki parol noto‘g‘ri.');
+      if (!found.approved && !found.isAdmin) return alert('Admin ruxsati kutilmoqda.');
+      currentUser = user;
+      renderApp();
+    };
+
+    document.getElementById('regBtn').onclick = () => {
+      const username = document.getElementById('regUser').value.trim();
+      const passwordHash = document.getElementById('regPass').value;
+      const name = document.getElementById('regName').value.trim();
+      const age = Number(document.getElementById('regAge').value);
+      if (!username || !passwordHash || !name || !age) return alert('Barcha maydonlarni to‘ldiring.');
+      const db = loadDB();
+      if (db.users[username]) return alert('Bu login band.');
+      db.users[username] = {
+        username, passwordHash, name, age,
+        isAdmin: false, approved: false,
+        certs: [], gifts: ['Sovg‘a 1', 'Sovg‘a 2', 'Sovg‘a 3'],
+        sportType: '', sportGoals: []
+      };
+      saveDB(db);
+      alert('Ro‘yxatdan o‘tdingiz! Admin (0305) ruxsat bergach kira olasiz.');
+    };
+
+    document.getElementById('logoutBtn').onclick = clearSession;
+
+    // Theme
+    document.getElementById('themeSelect').onchange = (e) => {
+      document.documentElement.setAttribute('data-theme', e.target.value);
+    };
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['certs', 'sport', 'admin'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
+      };
+    });
+
+    // Sport actions
+    document.getElementById('saveSportBtn').onclick = () => {
+      const db = loadDB();
+      db.users[currentUser].sportType = document.getElementById('sportType').value.trim();
+      saveDB(db);
+      alert('Sport turi saqlandi.');
+    };
+
+    document.getElementById('addSportGoalBtn').onclick = () => {
+      const goal = document.getElementById('sportGoal').value.trim();
+      const reward = document.getElementById('sportReward').value.trim();
+      if (!goal || !reward) return;
+      const db = loadDB();
+      db.users[currentUser].sportGoals.push({ goal, reward });
+      saveDB(db);
+      document.getElementById('sportGoal').value = '';
+      document.getElementById('sportReward').value = '';
+      renderApp();
+    };
+
+    // Admin unlock
+    document.getElementById('unlockAdminBtn').onclick = () => {
+      if (document.getElementById('adminPinInput').value === '0305') {
+        adminUnlocked = true;
+        renderAdmin();
+      } else {
+        alert('Admin paroli noto‘g‘ri.');
+      }
+    };
+
+    // Profile edit
+    document.getElementById('editProfileBtn').onclick = () => {
+      const u = getUserObj();
+      if (!u) return;
+      document.getElementById('editName').value = u.name;
+      document.getElementById('editAge').value = u.age;
+      document.getElementById('editUser').value = u.username;
+      document.getElementById('editPass').value = '';
+      document.getElementById('profileModal').classList.remove('hidden');
+    };
+    document.getElementById('closeProfileBtn').onclick = () => {
+      document.getElementById('profileModal').classList.add('hidden');
+    };
+    document.getElementById('saveProfileBtn').onclick = () => {
+      const name = document.getElementById('editName').value.trim();
+      const age = Number(document.getElementById('editAge').value);
+      const newUser = document.getElementById('editUser').value.trim();
+      const newPass = document.getElementById('editPass').value;
+      if (!name || !age || !newUser) return;
+      const db = loadDB();
+      const old = db.users[currentUser];
+      if (newUser !== currentUser && db.users[newUser]) return alert('Login band.');
+      delete db.users[currentUser];
+      old.name = name;
+      old.age = age;
+      old.username = newUser;
+      if (newPass) old.passwordHash = newPass;
+      db.users[newUser] = old;
+      currentUser = newUser;
+      saveDB(db);
+      document.getElementById('profileModal').classList.add('hidden');
+      renderApp();
+    };
+  </script>
+</body>
+</html>
